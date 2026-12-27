@@ -12,7 +12,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import FunctionTransformer, OneHotEncoder
 
 HERE = Path(__file__).parent
-# Assumptions, the same as in the cod-impact-analysis project.
+# Assumptions. The cod-impact-analysis project uses the same costs and tests the share of stopped returns.
 COSTS = {
     "call": 2.0,      # riyals for each confirmation call
     "stopped": 0.30,  # share of returns that a call stops before shipping

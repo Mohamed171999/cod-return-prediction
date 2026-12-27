@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which COD orders should the store call before shipping?</title>
+<meta name="description" content="A model that predicts Cash on Delivery returns before shipping, and what it saves in riyals. Synthetic data.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <p class="notice"><strong>Synthetic data.</strong> The numbers show the method, not a real company.</p>
+    <h1>Which COD orders should the store call before shipping?</h1>
+    <p class="lead" id="lead"></p>
+    <p class="note" id="period"></p>
+  </header>
+
+  <p class="part"><strong>Part 1.</strong> The decision</p>
+  <section aria-labelledby="h-ways">
+    <h2 id="h-ways"></h2>
+    <p id="ways-text"></p>
+    <h3>Saved each month, SAR</h3>
+    <div class="chart" id="c-ways"></div>
+    <div class="scroll" id="t-ways"></div>
+    <p class="note" id="ways-note"></p>
+    <h3>The dearer the call, the more the choice matters</h3>
+    <p id="cost-text"></p>
+    <div class="scroll" id="t-cost"></div>
+  </section>
+
+  <p class="part"><strong>Part 2.</strong> What goes into the model</p>
+  <section aria-labelledby="h-study">
+    <h2 id="h-study"></h2>
+    <p>Each step hands its result to the next one, and any of them could have changed the model.</p>
+    <h3>1. Questions before the model</h3>
+    <p id="ask-text"></p>
+    <div class="scroll" id="t-ask"></div>
+    <h3>2. One fact at a time</h3>
+    <p id="add-text"></p>
+    <div class="scroll" id="t-add"></div>
+    <p class="note" id="add-note"></p>
+    <h3>3. The returns that the model misses</h3>
+    <p id="miss-text"></p>
+    <div class="scroll" id="t-miss"></div>
+    <p id="miss-action"></p>
+  </section>
+
+  <p class="part"><strong>Part 3.</strong> The prediction</p>
+  <section aria-labelledby="h-groups">
+    <h2 id="h-groups"></h2>
+    <p id="groups-text"></p>
+    <h3>Share of orders returned, from the safest tenth to the riskiest</h3>
+    <div class="legend" aria-hidden="true"><span class="k prepaid">Returned</span><span class="k mark">Predicted</span></div>
+    <div class="chart" id="c-groups"></div>
+    <details><summary>Show the numbers</summary><div class="scroll" id="t-groups"></div></details>
+    <h3>What one fact does to the predicted chance</h3>
+    <div class="scroll" id="t-effects"></div>
+    <p class="note" id="effects-note"></p>
+  </section>
+
+  <p class="part"><strong>Part 4.</strong> Your costs</p>
+  <section aria-labelledby="h-try">
+    <h2 id="h-try">Change the costs and see who to call</h2>
+    <form id="costs">
+      <label>COD orders each month<input id="i-orders" type="number" min="1" step="1" required></label>
+      <label>Cost of one call, SAR<input id="i-call" type="number" min="0" step="any" required></label>
+      <label>Returns that a call stops, %<input id="i-stopped" type="number" min="1" max="100" step="any" required></label>
+      <label>Saved on each stopped return, SAR<input id="i-saved" type="number" min="1" step="any" required></label>
+    </form>
+    <p id="try-text" aria-live="polite"></p>
+    <div class="scroll" id="t-try"></div>
+    <p class="note">The simple rule here is always the one from Part 1. This uses the return rate and the risks of the sample store. A real store needs a model trained on its own orders.</p>
+  </section>
+
+  <section aria-labelledby="h-next">
+    <h2 id="h-next">Before using it</h2>
+    <p id="next-text"></p>
+    <p class="note" id="limits"></p>
+  </section>
+
+  <footer>
+    <p><a href="https://github.com/Mohamed171999/cod-return-prediction">Code, data and method</a> |
+      <a href="https://mohamed171999.github.io/cod-impact-analysis/">Should the store keep COD at all?</a></p>
+  </footer>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script src="data.js"></script>
+<script src="page.js"></script>
+</body>
+</html>

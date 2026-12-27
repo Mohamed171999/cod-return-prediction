@@ -33,8 +33,8 @@ Tested on 8,447 orders from two months that the model did not see:
 
 | Order | City | Value | Chance of a return | Why |
 |---|---|---|---|---|
-| R062013 | Abha | 327.35 | 60% | returned before, incomplete address |
-| R061919 | Abha | 722.76 | 53% | high order value, returned before |
+| R062013 | Abha | 327.35 | 60% | incomplete address, returned before |
+| R061919 | Abha | 722.76 | 53% | high order value, Abha |
 | R061933 | Riyadh | 538.75 | 51% | incomplete address, high order value |
 
 ## How the model was built

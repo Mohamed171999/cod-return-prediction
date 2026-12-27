@@ -13,8 +13,14 @@ from model import FEATURES, HERE, TRAIN, call_from, features, load, models
 # A delivery is known in 2 to 5 days and a return in 6 to 14. Among the orders of last week, the finished ones are
 # nearly all deliveries, so learning from them would make returns look rare.
 WAIT_DAYS = 14
-NAMES = {"address_missing": "incomplete address", "no_history": "no earlier result",
-         "past_delivered": "few accepted orders", "past_returned": "returned before", "order_value": "high order value"}
+# Columns that say one thing together get one reason.
+REASONS = {"address": ["address_missing"], "value": ["order_value"], "history": ["no_history", "past_delivered", "past_returned"]}
+
+
+def words(reason, row):
+    if reason == "history":
+        return "no earlier result" if row["no_history"] else "returned before" if row["past_returned"] else "few accepted orders"
+    return {"address": "incomplete address", "value": "high order value"}.get(reason) or row[reason]
 
 
 def reasons(model, rows):
@@ -24,15 +30,9 @@ def reasons(model, rows):
     values = pd.DataFrame(values.toarray() if hasattr(values, "toarray") else values, index=rows.index,
                           columns=[name.split("__")[1] for name in columns.get_feature_names_out()])
     push = (values - model.average) * regression.coef_[0]
-    for text in ("city", "source"):  # one push for the city and one for the source
-        parts = [name for name in push if name.startswith(f"{text}_")]
-        push[text] = push[parts].sum(axis=1)
-        push = push.drop(columns=parts)
-
-    def words(row):
-        top = row[row > 0.05].nlargest(2).index
-        return ", ".join(rows.at[row.name, name] if name in ("city", "source") else NAMES[name] for name in top)
-    return push.apply(words, axis=1)
+    parts = REASONS | {text: [name for name in push if name.startswith(f"{text}_")] for text in ("city", "source")}
+    push = pd.DataFrame({reason: push[names].sum(axis=1) for reason, names in parts.items()})
+    return push.apply(lambda row: ", ".join(words(reason, rows.loc[row.name]) for reason in row[row > 0.05].nlargest(2).index), axis=1)
 
 
 def make_list(orders, new):
@@ -40,6 +40,7 @@ def make_list(orders, new):
     today = pd.Timestamp(new["order_time"].min())
     age = today - pd.to_datetime(table["order_time"])
     past = table[(table["order_time"] >= TRAIN[0]) & (age >= pd.Timedelta(days=WAIT_DAYS))]
+    past = past.dropna(subset=["returned"])  # an old order can still be without a result
     model = models()["Logistic regression"].fit(past[FEATURES], past["returned"].astype(int))
     average = model[0].transform(past[FEATURES])
     model.average = np.asarray(average.mean(axis=0)).ravel()

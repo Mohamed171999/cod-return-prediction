@@ -118,3 +118,16 @@ def test_call_list(orders):
     assert 0 < len(calls) < len(new) and set(calls["order_id"]) <= set(new["order_id"])
     assert calls["chance"].is_monotonic_decreasing and calls["chance"].min() >= round(call_from(), 2)
     assert calls["why"].str.len().gt(0).all()
+
+    # The reason about the past must be true for each order.
+    history = features(pd.concat([orders, new], ignore_index=True)).set_index("order_id").loc[calls["order_id"]]
+    why = calls.set_index("order_id")["why"]
+    assert (history.loc[why.str.contains("returned before"), "past_returned"] > 0).all()
+    assert (history.loc[why.str.contains("no earlier result"), "no_history"] == 1).all()
+    assert (history.loc[why.str.contains("few accepted"), "no_history"] == 0).all()
+
+
+def test_call_list_with_unfinished_orders(orders):
+    waiting = orders.copy()
+    waiting.loc[waiting.index[-20000::50], ["result", "result_time"]] = None
+    assert len(make_list(waiting, load(HERE / "data" / "new_orders.csv"))) > 0
